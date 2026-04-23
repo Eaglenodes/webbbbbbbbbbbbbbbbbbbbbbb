@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EAGLIX | Elite Performance Infrastructure</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #00FF88;
+            --primary-glow: rgba(0, 255, 136, 0.4);
+            --bg: #020202;
+            --card-bg: rgba(15, 15, 15, 0.8);
+            --nav-bg: rgba(0, 0, 0, 0.95);
+            --text: #ffffff;
+            --text-dim: #9ca3af;
+            --border: rgba(255, 255, 255, 0.08);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { 
+            background-color: var(--bg); 
+            color: var(--text); 
+            font-family: 'Inter', sans-serif; 
+            line-height: 1.6; 
+            overflow-x: hidden;
+            scroll-behavior: smooth;
+        }
+        .orbitron { font-family: 'Orbitron', sans-serif; }
+
+        .glow-bg {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: 
+                radial-gradient(circle at 50% -20%, rgba(0, 255, 136, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 20% 80%, rgba(0, 255, 136, 0.03) 0%, transparent 40%);
+            z-index: -1;
+        }
+
+        .container { max-width: 1200px; margin: 0 auto; padding: 0 30px; }
+        .accent-text { color: var(--primary); text-shadow: 0 0 20px var(--primary-glow); }
+
+        /* Navigation */
+        nav { 
+            padding: 20px 0; 
+            background: var(--nav-bg); 
+            backdrop-filter: blur(25px); 
+            border-bottom: 1px solid var(--border); 
+            position: sticky; top: 0; z-index: 1000; 
+        }
+        .nav-container { display: flex; justify-content: space-between; align-items: center; }
+        .logo { font-family: 'Orbitron', sans-serif; font-size: 24px; font-weight: 900; letter-spacing: 2px; cursor: pointer; }
+        .nav-links { display: flex; align-items: center; gap: 25px; }
+        .nav-links button, .nav-links a { 
+            background: none; border: none; color: var(--text-dim); 
+            font-size: 11px; font-weight: 600; text-transform: uppercase; 
+            cursor: pointer; transition: 0.3s; letter-spacing: 1px; text-decoration: none;
+        }
+        .nav-links button:hover { color: var(--primary); }
+        
+        .btn-portal { 
+            background: transparent; border: 1px solid var(--primary);
+            color: var(--primary); padding: 10px 20px; 
+            font-family: 'Orbitron'; font-size: 11px; font-weight: 900;
+            border-radius: 2px; transition: 0.3s; cursor: pointer;
+        }
+        .btn-portal:hover { background: var(--primary); color: #000; box-shadow: 0 0 20px var(--primary-glow); }
+
+        .user-badge { display: none; border: 1px solid var(--primary); padding: 8px 15px; border-radius: 2px; font-size: 11px; color: var(--primary); cursor: pointer; font-family: 'Orbitron'; }
+
+        /* Auth Modal */
+        .modal { display: none; position: fixed; z-index: 9999; left: 0; top: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.9); align-items: center; justify-content: center; backdrop-filter: blur(12px); }
+        .auth-box { background: #0d0d0d; width: 100%; max-width: 400px; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; padding: 40px; text-align: center; position: relative; }
+        .close-modal { position: absolute; top: 15px; right: 20px; cursor: pointer; color: #555; font-size: 20px; transition: 0.3s; }
+        .close-modal:hover { color: #fff; }
+        .auth-tabs { display: flex; margin-bottom: 30px; border-bottom: 1px solid #222; }
+        .tab { flex: 1; padding: 15px; cursor: pointer; font-family: 'Orbitron'; font-size: 11px; color: #444; }
+        .tab.active { color: var(--primary); border-bottom: 2px solid var(--primary); }
+        
+        .form-panel { display: none; }
+        .form-panel.active { display: block; }
+
+        .input-group { margin-bottom: 15px; text-align: left; }
+        .input-group label { display: block; font-size: 10px; color: #555; margin-bottom: 5px; text-transform: uppercase; }
+        .input-group input { width: 100%; padding: 12px; background: #000; border: 1px solid #222; color: #fff; border-radius: 4px; }
+        .input-group input:focus { border-color: var(--primary); outline: none; }
+        .btn-auth { width: 100%; padding: 15px; background: var(--primary); color: #000; font-family: 'Orbitron'; font-weight: 900; border: none; cursor: pointer; margin-top: 10px; }
+
+        /* Sections */
+        .page-section { display: none; min-height: 85vh; animation: fadeInUp 0.6s ease-out; }
+        .page-section.active { display: block; }
+        @keyframes fadeInUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* Content UI */
+        .hero { padding: 100px 0 60px; text-align: center; }
+        h1 { font-family: 'Orbitron', sans-serif; font-size: clamp(40px, 8vw, 75px); font-weight: 900; letter-spacing: -3px; line-height: 1; margin-bottom: 30px; }
+        .stats-bar { background: rgba(255,255,255,0.02); border: 1px solid var(--border); border-radius: 20px; padding: 50px; display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); text-align: center; margin: 40px 0; gap: 20px; }
+        .stat-item h3 { font-family: 'Orbitron'; font-size: 32px; color: var(--primary); margin-bottom: 5px; }
+        .stat-item p { font-size: 11px; color: var(--text-dim); text-transform: uppercase; letter-spacing: 2px; }
+
+        .pricing-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 25px; margin-top: 40px; }
+        .p-card { background: #080808; padding: 45px 30px; border-radius: 12px; border: 1px solid #1a1a1a; text-align: center; transition: 0.3s; }
+        .p-card:hover { border-color: var(--primary); transform: translateY(-5px); }
+        .price { font-family: 'Orbitron'; font-size: 42px; font-weight: 900; color: #fff; margin: 15px 0; }
+        .plan-specs { text-align: left; margin: 20px 0; font-size: 13px; color: var(--text-dim); list-style: none; }
+        .plan-specs li { margin-bottom: 10px; padding-left: 25px; position: relative; }
+        .plan-specs li::before { content: '⌯⌲'; color: var(--primary); position: absolute; left: 0; }
+        .order-btn { display: block; width: 100%; padding: 18px; border: 1px solid var(--primary); color: var(--primary); text-decoration: none; font-family: 'Orbitron'; font-weight: 900; font-size: 11px; transition: 0.3s; }
+        .order-btn:hover { background: var(--primary); color: #000; box-shadow: 0 0 20px var(--primary-glow); }
+
+        footer { padding: 60px 0; text-align: center; border-top: 1px solid var(--border); color: #444; font-size: 11px; font-family: 'Orbitron'; letter-spacing: 2px; }
+    </style>
+</head>
+<body>
+    <div class="glow-bg"></div>
+    <nav>
+        <div class="nav-container container">
+            <div class="logo" onclick="showPage('home')">EAGLI<span class="accent-text">X</span></div>
+            <div class="nav-links">
+                <button onclick="showPage('home')">About Us</button>
+                <button onclick="showPage('minecraft')">Minecraft</button>
+                <button onclick="showPage('vps')">VPS</button>
+                <a href="https://discord.gg/dc3S7HnjNt" target="_blank">Discord</a>
+                <div class="portal-ui">
+                    <button id="portalBtn" class="btn-portal" onclick="openModal()">CLIENT PORTAL</button>
+                    <div id="userBadge" class="user-badge" onclick="handleLogout()">LOGOUT: <span id="userNameText"></span></div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- AUTH MODAL -->
+    <div id="authModal" class="modal">
+        <div class="auth-box">
+            <span class="close-modal" onclick="closeModal()">&times;</span>
+            <div class="auth-tabs">
+                <div id="tab-login" class="tab active" onclick="switchTab('login')">LOGIN</div>
+                <div id="tab-register" class="tab" onclick="switchTab('register')">REGISTER</div>
+            </div>
+
+            <!-- Login Form -->
+            <form id="form-login" class="form-panel active" onsubmit="handleAuth(event, 'login')">
+                <div class="input-group">
+                    <label>Username</label>
+                    <input type="text" id="login-user" placeholder="Enter ID" required>
+                </div>
+                <div class="input-group">
+                    <label>Password</label>
+                    <input type="password" placeholder="••••••••" required>
+                </div>
+                <button type="submit" class="btn-auth">AUTHORIZE ACCESS</button>
+            </form>
+
+            <!-- Register Form -->
+            <form id="form-register" class="form-panel" onsubmit="handleAuth(event, 'register')">
+                <div class="input-group">
+                    <label>Desired Username</label>
+                    <input type="text" id="reg-user" placeholder="Create ID" required>
+                </div>
+                <div class="input-group">
+                    <label>Email Address</label>
+                    <input type="email" placeholder="email@example.com" required>
+                </div>
+                <div class="input-group">
+                    <label>Master Password</label>
+                    <input type="password" placeholder="••••••••" required>
+                </div>
+                <button type="submit" class="btn-auth">ESTABLISH ACCOUNT</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- PAGES -->
+    <main id="home" class="page-section active">
+        <header class="hero container">
+            <h1 class="orbitron">ELITE <span class="accent-text">INFRASTRUCTURE</span></h1>
+            <p>High-tier infrastructure for elite gaming. Experience zero-lag environments with Ryzen 9 7950X nodes.</p>
+        </header>
+        <section class="container">
+            <div class="stats-bar">
+                <div class="stat-item"><h3>17.2Tbps</h3><p>DDoS Capacity</p></div>
+                <div class="stat-item"><h3>99.99%</h3><p>Network Uptime</p></div>
+                <div class="stat-item"><h3>5.7GHz</h3><p>Peak CPU Speed</p></div>
+                <div class="stat-item"><h3><12ms</h3><p>Regional Ping</p></div>
+            </div>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 30px; margin-top: 50px;">
+                <div style="background: var(--card-bg); padding: 40px; border: 1px solid var(--border); border-radius: 8px;">
+                    <h2 class="orbitron accent-text" style="font-size: 20px; margin-bottom: 15px;">WHO WE ARE</h2>
+                    <p style="color: var(--text-dim); line-height: 1.8;">Eaglix was founded to bridge the gap between "Budget Hosting" and "Enterprise Quality." Performance first.</p>
+                </div>
+                <div style="background: var(--card-bg); padding: 40px; border: 1px solid var(--border); border-radius: 8px;">
+                    <h2 class="orbitron accent-text" style="font-size: 20px; margin-bottom: 15px;">OUR HARDWARE</h2>
+                    <p style="color: var(--text-dim); line-height: 1.8;">Every node we deploy is powered by high-frequency silicon and Gen4 NVMe storage for maximum I/O.</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <section id="minecraft" class="page-section">
+        <div class="container hero">
+            <h1>MINECRAFT <span class="accent-text">PLANS</span></h1>
+            <div class="pricing-grid">
+                <div class="p-card"><h3>STARTER</h3><div class="price">₹40</div><ul class="plan-specs"><li>4 GB RAM</li><li>200% CPU</li></ul><a href="https://discord.gg/dc3S7HnjNt" class="order-btn">DEPLOY</a></div>
+                <div class="p-card"><h3>PRO</h3><div class="price">₹400</div><ul class="plan-specs"><li>12 GB RAM</li><li>350% CPU</li></ul><a href="https://discord.gg/dc3S7HnjNt" class="order-btn">DEPLOY</a></div>
+            </div>
+        </div>
+    </section>
+
+    <section id="vps" class="page-section">
+        <div class="container hero">
+            <h1>CLOUD <span class="accent-text">VPS</span></h1>
+            <div class="pricing-grid">
+                <div class="p-card"><h3>16 GB</h3><div class="price">₹399</div><ul class="plan-specs"><li>4 CPU Cores</li><li>150 GB NVMe</li></ul><a href="https://discord.gg/dc3S7HnjNt" class="order-btn">PROVISION</a></div>
+                <div class="p-card"><h3>64 GB</h3><div class="price">₹1299</div><ul class="plan-specs"><li>12 CPU Cores</li><li>450 GB NVMe</li></ul><a href="https://discord.gg/dc3S7HnjNt" class="order-btn">PROVISION</a></div>
+            </div>
+        </div>
+    </section>
+
+    <footer><p>&copy; 2024 EAGLIX SYSTEMS. ALL RIGHTS RESERVED.</p></footer>
+
+    <script>
+        function showPage(pageId) {
+            document.querySelectorAll('.page-section').forEach(s => s.classList.remove('active'));
+            document.getElementById(pageId).classList.add('active');
+            window.scrollTo(0,0);
+        }
+
+        function openModal() { document.getElementById('authModal').style.display = 'flex'; }
+        function closeModal() { document.getElementById('authModal').style.display = 'none'; }
+
+        function switchTab(type) {
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.form-panel').forEach(f => f.classList.remove('active'));
+            document.getElementById('tab-' + type).classList.add('active');
+            document.getElementById('form-' + type).classList.add('active');
+        }
+
+        function handleAuth(e, type) {
+            e.preventDefault();
+            let user = "";
+            if(type === 'login') {
+                user = document.getElementById('login-user').value;
+            } else {
+                user = document.getElementById('reg-user').value;
+            }
+            localStorage.setItem('eaglix_user', user);
+            updateAuthUI(user);
+            closeModal();
+        }
+
+        function handleLogout() {
+            localStorage.removeItem('eaglix_user');
+            updateAuthUI(null);
+        }
+
+        function updateAuthUI(user) {
+            if(user) {
+                document.getElementById('portalBtn').style.display = 'none';
+                document.getElementById('userBadge').style.display = 'block';
+                document.getElementById('userNameText').innerText = user.toUpperCase();
+            } else {
+                document.getElementById('portalBtn').style.display = 'block';
+                document.getElementById('userBadge').style.display = 'none';
+            }
+        }
+
+        window.onload = () => {
+            const saved = localStorage.getItem('eaglix_user');
+            if(saved) updateAuthUI(saved);
+        };
+        
+        window.onclick = (e) => {
+            if(e.target == document.getElementById('authModal')) closeModal();
+        };
+    </script>
+</body>
+</html>
